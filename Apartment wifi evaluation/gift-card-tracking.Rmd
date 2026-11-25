@@ -7,17 +7,17 @@ output: html_document
 library(tidyverse)
 #need to update user name in path
 
-data_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Qualtrics pulls"
+data_path <- "C:/Users/adevanarayanan/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Qualtrics pulls"
 
-export_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Processed lists"
+export_path <- "C:/Users/adevanarayanan/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Processed lists"
 ```
 
 Load newest survey exports
 - need to update file paths and variable names
 ```{r message=FALSE}
-pre_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Pre-Survey_October+19,+2026_16.07.csv"))
+pre_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Pre-Survey_November+25,+2026_13.31.csv"))
 
-post_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Post-Survey_October+19,+2026_16.08.csv")) 
+post_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Post-Survey_November+25,+2026_13.33.csv")) 
 ```
 
 Clean survey data
@@ -62,7 +62,7 @@ pre_survey_review <- unique_pre |>
   filter(finished == "True") |> 
   mutate(recorded = recorded_date,
          recorded_date = date(recorded)) |> 
-  filter(recorded_date >= ymd("2026-09-28")) |> #update to previous survey pull date
+  filter(recorded_date >= ymd("2026-10-19")) |> #update to previous survey pull date
   rowwise() |> 
   # field to count skipped questions
   mutate(skipped = sum(c_across(9:49) == -99, na.rm = TRUE)) |> 
@@ -84,7 +84,7 @@ post_survey_review <- unique_post |>
   filter(q77 != "I don't live in any of these buildings") |> # update to previous survey pull date
   mutate(recorded = recorded_date,
          recorded_date = date(recorded)) |> 
-  filter(recorded_date >= ymd("2026-09-28")) |> 
+  filter(recorded_date >= ymd("2026-10-19")) |> 
   rowwise() |> 
   # field to count skipped questions
   mutate(skipped = sum(c_across(19:59) == -99, na.rm = TRUE)) |> 
@@ -128,7 +128,7 @@ gc_export <- rbind(gc_pre, gc_post)
 #write.csv(gc_export, file.path(export_path, "Apr24_to_May12_recipients.csv"))
 #write.csv(gc_export, file.path(export_path, "May12_to_June6_recipients.csv"))
 #write.csv(gc_export, file.path(export_path, "June6_to_June19_recipients.csv"))
-write.csv(gc_export, file.path(export_path, "Sept28_to_October19_recipients.csv")) # update name
+write.csv(gc_export, file.path(export_path, "October19_to_November25_recipients.csv")) # update name
 ```
 
 
