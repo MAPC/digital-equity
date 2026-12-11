@@ -15,9 +15,9 @@ export_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/D
 Load newest survey exports
 - need to update file paths and variable names
 ```{r message=FALSE}
-pre_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Pre-Survey_October+19,+2026_16.07.csv"))
+pre_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Pre-Survey_December+11,+2026_15.19.csv"))
 
-post_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Post-Survey_October+19,+2026_16.08.csv")) 
+post_survey_raw <- read_csv(file.path(data_path, "Apartment+Wifi+Evaluation+Post-Survey_December+11,+2026_15.10.csv")) 
 ```
 
 Clean survey data
@@ -62,7 +62,7 @@ pre_survey_review <- unique_pre |>
   filter(finished == "True") |> 
   mutate(recorded = recorded_date,
          recorded_date = date(recorded)) |> 
-  filter(recorded_date >= ymd("2026-09-28")) |> #update to previous survey pull date
+  filter(recorded_date >= ymd("2026-11-25")) |> #update to previous survey pull date
   rowwise() |> 
   # field to count skipped questions
   mutate(skipped = sum(c_across(9:49) == -99, na.rm = TRUE)) |> 
@@ -84,7 +84,7 @@ post_survey_review <- unique_post |>
   filter(q77 != "I don't live in any of these buildings") |> # update to previous survey pull date
   mutate(recorded = recorded_date,
          recorded_date = date(recorded)) |> 
-  filter(recorded_date >= ymd("2026-09-28")) |> 
+  filter(recorded_date >= ymd("2026-11-25")) |> 
   rowwise() |> 
   # field to count skipped questions
   mutate(skipped = sum(c_across(19:59) == -99, na.rm = TRUE)) |> 
@@ -128,7 +128,7 @@ gc_export <- rbind(gc_pre, gc_post)
 #write.csv(gc_export, file.path(export_path, "Apr24_to_May12_recipients.csv"))
 #write.csv(gc_export, file.path(export_path, "May12_to_June6_recipients.csv"))
 #write.csv(gc_export, file.path(export_path, "June6_to_June19_recipients.csv"))
-write.csv(gc_export, file.path(export_path, "Sept28_to_October19_recipients.csv")) # update name
+write.csv(gc_export, file.path(export_path, "November25_to_December11_recipients.csv")) # update name
 ```
 
 
