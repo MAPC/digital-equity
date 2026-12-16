@@ -7,9 +7,9 @@ output: html_document
 library(tidyverse)
 #need to update user name in path
 
-data_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Qualtrics pulls"
+data_path <- "C:/Users/adevanarayanan/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Qualtrics pulls"
 
-export_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Processed lists"
+export_path <- "C:/Users/adevanarayanan/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Processed lists"
 ```
 
 Load newest survey exports

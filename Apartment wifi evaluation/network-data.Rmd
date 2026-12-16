@@ -3,27 +3,24 @@ title: "network-data"
 output: html_document
 ---
 #Data paths
-```{r, warning=FALSE}
+```{r, warning=FALSE, message=FALSE}
 library(tidyverse)
 library(lubridate)
 options(digits = 3)
+options(scipen = 999)
 
 data_path <- file.path("C:/Users", Sys.getenv("USERNAME"), "OneDrive - Metropolitan Area Planning Council/Digital Equity - Program Evaluation Research/Data Collection Phase 2/Network Data/raw")
 
 output_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/Digital Equity - Program Evaluation Research/Data Collection Phase 2/Network Data/processed"
 ```
 
-#Make repeatable per building
+#Grouping variables
 ```{r}
-#create variable for building and change only this before run
-building <- "properzi"
-housing_authority <- "SHA"
-  
-#options: Properzi, Weston
 
 #Housing authority
-SHA <- c("properzi", "weston")
-NAHA <- c("ashland spring", "greylock", "riverview")
+SHA <- c("Properzi", "Weston")
+NAHA <- c("Ashland and Spring", "Greylock", "Riverview")
+Greenfield <- c("Elm Terrace", "MAH", "Oak Courts", "Winslow")
 ```
 
 #Load data
@@ -53,7 +50,7 @@ ashland_raw <- read_csv(file.path(data_path,
                               "NAHA/NAHA_Ashland_Spring/csv/2026-07-18_to_2026-10-15_sessions.csv")) |> 
   mutate(
     month = lubridate::month(session_start),
-    building = "Ashland"
+    building = "Ashland and Spring"
   ) |> 
   select(building, month, everything())
 
@@ -73,9 +70,38 @@ riverview_raw <- read_csv(file.path(data_path,
   ) |> 
   select(building, month, everything())
 
-rapidtech <- rbind(properzi_raw, weston_raw, ashland_raw, greylock_raw, riverview_raw)
+#Greenfield buildings
+elmterrace_raw <- read_csv(file.path(data_path,"GHA/GHA_Elm_Terrace/csv/2026-09-14_to_2026-10-27_sessions.csv")) |> 
+  mutate(
+    month = lubridate::month(session_start),
+    building = "Elm Terrace"
+  ) |> 
+  select(building, month, everything())
 
-rm(properzi_raw, weston_raw, ashland_raw, greylock_raw, riverview_raw)
+mah_raw <- read_csv(file.path(data_path,"GHA/GHA_MAH/csv/2026-07-30_to_2026-10-27_sessions.csv")) |> 
+  mutate(
+    month = lubridate::month(session_start),
+    building = "MAH"
+  ) |> 
+  select(building, month, everything())
+
+oakcourts_raw <- read_csv(file.path(data_path,"GHA/GHA_Oak_Courts/csv/2026-08-03_to_2026-10-27_sessions.csv")) |> 
+  mutate(
+    month = lubridate::month(session_start),
+    building = "Oak Courts"
+  ) |> 
+  select(building, month, everything())
+  
+winslow_raw <- read_csv(file.path(data_path,"GHA/GHA_Winslow/csv/2026-07-31_to_2026-10-27_sessions.csv")) |> 
+  mutate(
+    month = lubridate::month(session_start),
+    building = "Winslow"
+  ) |> 
+  select(building, month, everything())
+
+rapidtech <- rbind(properzi_raw, weston_raw, ashland_raw, greylock_raw, riverview_raw, elmterrace_raw, mah_raw, oakcourts_raw, winslow_raw)
+
+rm(properzi_raw, weston_raw, ashland_raw, greylock_raw, riverview_raw, elmterrace_raw, mah_raw, oakcourts_raw, winslow_raw)
 gc()
 ```
 
@@ -86,7 +112,7 @@ gc()
 ```{r, message=FALSE}
 #total connections from RapidTech
 
-##SHA buildings
+## SHA buildings
 properzi_usage <- read_csv(file.path(data_path, "SHA/SHA_Properzi/csv/active_vlan_summary.csv")) |> 
   mutate(usage_p = active_vlans/configured_vlans,
          building = "Properzi")
@@ -98,7 +124,7 @@ weston_usage <- read_csv(file.path(data_path, "SHA/SHA_Weston/csv/active_vlan_su
 ## NAHA buildings
 ashland_usage <- read_csv(file.path(data_path, "NAHA/NAHA_Ashland_Spring/csv/active_vlan_summary.csv")) |> 
   mutate(usage_p = active_vlans/configured_vlans,
-         building = "Ashland")
+         building = "Ashland and Spring")
 
 greylock_usage <- read_csv(file.path(data_path, "NAHA/NAHA_Greylock/csv/active_vlan_summary.csv")) |> 
   mutate(usage_p = active_vlans/configured_vlans,
@@ -108,15 +134,157 @@ riverview_usage <- read_csv(file.path(data_path, "NAHA/NAHA_Riverview/csv/active
   mutate(usage_p = active_vlans/configured_vlans,
          building = "Riverview")
 
-usage <- rbind(properzi_usage, weston_usage, ashland_usage, greylock_usage, riverview_usage) |>
-  filter(category == "Total") |> 
-  select(building, everything())
+## Greenfield buildings
+elmterrace_usage <- read_csv(file.path(data_path, "GHA/GHA_Elm_Terrace/csv/active_vlan_summary.csv")) |> 
+  mutate(usage_p = active_vlans/configured_vlans,
+         building = "Elm Terrace")
+  
+mah_usage <- read_csv(file.path(data_path, "GHA/GHA_MAH/csv/active_vlan_summary.csv")) |> 
+  mutate(usage_p = active_vlans/configured_vlans,
+         building = "MAH")
+  
+oakcourts_usage <- read_csv(file.path(data_path, "GHA/GHA_Oak_Courts/csv/active_vlan_summary.csv")) |> 
+  mutate(usage_p = active_vlans/configured_vlans,
+         building = "Oak Courts")
+  
+winslow_usage <- read_csv(file.path(data_path, "GHA/GHA_Winslow/csv/active_vlan_summary.csv")) |> 
+  mutate(usage_p = active_vlans/configured_vlans,
+         building = "Winslow")
 
-rm(properzi_usage, weston_usage, ashland_usage, greylock_usage, riverview_usage)
+## Creating data table for non-rapid tech buildings
+non_rapidtech_usage <- data.table::fread("building, report_start, report_end, category, active_vlans, configured_vlans, usage_p
+                             Kings Beach Towers, NA, 2026-07-31, Total, 40, 180, .222
+                             O'Brien Towers, NA, 2026-07-31, Total, 93, 274, .339
+                             ")
+
+usage <- rbind(properzi_usage, weston_usage, ashland_usage, greylock_usage, riverview_usage, elmterrace_usage, mah_usage, oakcourts_usage, winslow_usage, non_rapidtech_usage) |>
+  filter(category == "Total") |> 
+  mutate(
+    housing_provider = case_when(
+      building %in% SHA ~ "SHA",
+      building %in% NAHA ~ "NAHA", 
+      building %in% Greenfield ~ "Greenfield",
+      building == "O'Brien Towers" ~ "Quincy Housing Authority",
+      building == "Kings Beach Towers" ~ "Redwood Housing Authority"
+    ),
+    ce_count = case_when(
+      building == "O'Brien Towers" ~ 1,
+      building %in% SHA ~ 8,
+      building == "Kings Beach Towers" ~ 5,
+      building %in% NAHA ~ 1,
+      building == "Elm Terrace" ~ 2,
+      building == "Oak Courts" ~ 2,
+      building == "MAH" ~ 1,
+      building == "Winslow" ~ 1
+    ),
+    senior_disabled_only = case_when(
+      building == "MAH" ~ 1,
+      building == "Oak Courts" ~ 0,
+      building == "Elm Terrace" ~ 1,
+      building == "Winslow" ~ 0,
+      building == "Ashland and Spring" ~ 1,
+      building == "Greylock" ~ 0,
+      building == "Riverview" ~ 0,
+      building == "O'Brien Towers" ~ 1,
+      building == "Kings Beach Towers" ~ 1,
+      building %in% SHA ~ 1,
+    ),
+    unit_count = ifelse(configured_vlans>110, "more than", "110 or less"),
+    support_staff = case_when(
+      building %in% SHA ~ 1,
+      building %in% NAHA ~ 0, 
+      building %in% Greenfield ~ 1,
+      building == "O'Brien Towers" ~ 1,
+      building == "Kings Beach Towers" ~ 0
+    ),
+    digital_navigator = case_when(
+      building %in% SHA ~ 1,
+      building %in% NAHA ~ 0, 
+      building %in% Greenfield ~ 1,
+      building == "O'Brien Towers" ~ 0,
+      building == "Kings Beach Towers" ~ 0
+  )) |> 
+  select(building, housing_provider, everything()) |> 
+  select(-c(category))
+
+total_usage <- usage |> 
+  summarize(active_vlans = sum(active_vlans), 
+            configured_vlans = sum(configured_vlans)) |> 
+  mutate(usage_p = active_vlans/configured_vlans)
+
+rm(properzi_usage, weston_usage, ashland_usage, greylock_usage, riverview_usage, elmterrace_usage, mah_usage, oakcourts_usage, winslow_usage)
 gc()
 ```
 
+Calculating medians and looking at different cuts of the data
+```{r}
+summary(usage)
+#median usage %: .568
 
+#use by housing provider
+usage |> 
+  group_by(housing_provider) |> 
+  summarise(
+    active_vlans = sum(active_vlans),
+    configured_vlans = sum(configured_vlans)
+  ) |> 
+  mutate(usage_p = active_vlans/configured_vlans) |> 
+  arrange(desc(usage_p))
+
+#use by housing type
+usage |> 
+  group_by(senior_disabled_only) |> 
+  summarise(
+    active_vlans = sum(active_vlans),
+    configured_vlans = sum(configured_vlans)
+  ) |> 
+  mutate(usage_p = active_vlans/configured_vlans) |> 
+  arrange(desc(usage_p))
+
+#use by ce 
+usage |> 
+  mutate(ce = ifelse(ce_count == 1, 1, 2)) |> 
+  group_by(ce) |> 
+  summarise(
+    active_vlans = sum(active_vlans),
+    configured_vlans = sum(configured_vlans)
+  ) |> 
+  mutate(usage_p = active_vlans/configured_vlans) |> 
+  arrange(desc(usage_p))
+
+#use by size
+usage |> 
+  group_by(unit_count) |> 
+  summarise(
+    active_vlans = sum(active_vlans),
+    configured_vlans = sum(configured_vlans)
+  ) |> 
+  mutate(usage_p = active_vlans/configured_vlans) |> 
+  arrange(desc(usage_p))
+
+#use by existence of support staff
+usage |> 
+  group_by(support_staff) |> 
+  summarise(
+    active_vlans = sum(active_vlans),
+    configured_vlans = sum(configured_vlans)
+  ) |> 
+  mutate(usage_p = active_vlans/configured_vlans) |> 
+  arrange(desc(usage_p))
+
+#use by digital navigator
+usage |> 
+  group_by(digital_navigator) |> 
+  summarise(
+    active_vlans = sum(active_vlans),
+    configured_vlans = sum(configured_vlans)
+  ) |> 
+  mutate(usage_p = active_vlans/configured_vlans) |> 
+  arrange(desc(usage_p))
+
+```
+
+Don't need - incorporated summary data in earlier chunks, no non-rapid tech data came in
 ```{r}
 # calculated total connections
 
@@ -141,8 +309,72 @@ calculated usage comes out 1 higher than rapidtech estimated usage, subtracting 
 - monthly average, median, max
 - peak?
 - Rapidtech "_device_summary" file has building totals by device type
-```{r}
+```{r message=FALSE}
+## SHA buildings
+properzi_dev <- read_csv(file.path(data_path,
+                                   "SHA/SHA_Properzi/csv/2026-07-18_to_2026-10-15_device_summary.csv")) |> 
+  mutate(
+    building = "Properzi"
+  ) |> 
+  select(building, everything())
 
+weston_dev <- read_csv(file.path(data_path,
+                                   "SHA/SHA_Weston/csv/2026-07-18_to_2026-10-15_device_summary.csv")) |> 
+  mutate(
+    building = "Weston"
+  )  |> 
+  select(building, everything())
+
+## NAHA buildings
+ashland_dev <- read_csv(file.path(data_path, 
+                              "NAHA/NAHA_Ashland_Spring/csv/2026-07-18_to_2026-10-15_device_summary.csv")) |> 
+  mutate(
+    building = "Ashland and Spring"
+  ) |> 
+  select(building, everything())
+
+greylock_dev <- read_csv(file.path(data_path, 
+                               "NAHA/NAHA_Greylock/csv/2026-07-18_to_2026-10-15_device_summary.csv")) |> 
+  mutate(
+    building = "Greylock"
+  ) |> 
+  select(building, everything())
+
+riverview_dev <- read_csv(file.path(data_path, 
+                                "NAHA/NAHA_Riverview/csv/2026-07-18_to_2026-10-15_device_summary.csv")) |> 
+  mutate(
+    building = "Riverview"
+  ) |> 
+  select(building, everything())
+
+#Greenfield buildings
+elmterrace_dev <- read_csv(file.path(data_path,"GHA/GHA_Elm_Terrace/csv/2026-09-14_to_2026-10-27_device_summary.csv")) |> 
+  mutate(
+    building = "Elm Terrace"
+  ) |> 
+  select(building, everything())
+
+mah_dev <- read_csv(file.path(data_path,"GHA/GHA_MAH/csv/2026-07-30_to_2026-10-27_device_summary.csv")) |> 
+  mutate(
+    building = "MAH"
+  ) |> 
+  select(building, everything())
+
+oakcourts_dev <- read_csv(file.path(data_path,"GHA/GHA_Oak_Courts/csv/2026-08-03_to_2026-10-27_device_summary.csv")) |> 
+  mutate(
+    building = "Oak Courts"
+  ) |> 
+  select(building, everything())
+  
+winslow_dev <- read_csv(file.path(data_path,"GHA/GHA_Winslow/csv/2026-07-31_to_2026-10-27_device_summary.csv")) |> 
+  mutate(
+    building = "Winslow"
+  ) |> 
+  select(building,everything())
+
+rapidtech <- rbind(properzi_dev, weston_dev, ashland_dev, greylock_dev, riverview_dev, elmterrace_dev, mah_dev, oakcourts_dev, winslow_dev)
+
+rm(properzi_dev, weston_dev, ashland_dev, greylock_dev, riverview_dev, elmterrace_dev, mah_dev, oakcourts_dev, winslow_dev)
 ```
 
 #Device Types
@@ -157,8 +389,137 @@ calculated usage comes out 1 higher than rapidtech estimated usage, subtracting 
 - _daily_summary from rapidtech has sessions, unique clients, and session traffic in gb
 
 ```{r}
+## SHA buildings
+properzi_daily <- read_csv(file.path(data_path,
+                                   "SHA/SHA_Properzi/csv/2026-07-18_to_2026-10-15_daily_summary.csv")) |> 
+  mutate(
+    building = "Properzi"
+  ) |> 
+  select(building, everything())
+
+weston_daily <- read_csv(file.path(data_path,
+                                   "SHA/SHA_Weston/csv/2026-07-18_to_2026-10-15_daily_summary.csv")) |> 
+  mutate(
+    building = "Weston"
+  )  |> 
+  select(building, everything())
+
+## NAHA buildings
+ashland_daily <- read_csv(file.path(data_path, 
+                              "NAHA/NAHA_Ashland_Spring/csv/2026-07-18_to_2026-10-15_daily_summary.csv")) |> 
+  mutate(
+    building = "Ashland and Spring"
+  ) |> 
+  select(building, everything())
+
+greylock_daily <- read_csv(file.path(data_path, 
+                               "NAHA/NAHA_Greylock/csv/2026-07-18_to_2026-10-15_daily_summary.csv")) |> 
+  mutate(
+    building = "Greylock"
+  ) |> 
+  select(building, everything())
+
+riverview_daily <- read_csv(file.path(data_path, 
+                                "NAHA/NAHA_Riverview/csv/2026-07-18_to_2026-10-15_daily_summary.csv")) |> 
+  mutate(
+    building = "Riverview"
+  ) |> 
+  select(building, everything())
+
+#Greenfield buildings
+elmterrace_daily <- read_csv(file.path(data_path,"GHA/GHA_Elm_Terrace/csv/2026-09-14_to_2026-10-27_daily_summary.csv")) |> 
+  mutate(
+    building = "Elm Terrace"
+  ) |> 
+  select(building, everything())
+
+mah_daily <- read_csv(file.path(data_path,"GHA/GHA_MAH/csv/2026-07-30_to_2026-10-27_daily_summary.csv")) |> 
+  mutate(
+    building = "MAH"
+  ) |> 
+  select(building, everything())
+
+oakcourts_daily <- read_csv(file.path(data_path,"GHA/GHA_Oak_Courts/csv/2026-08-03_to_2026-10-27_daily_summary.csv")) |> 
+  mutate(
+    building = "Oak Courts"
+  ) |> 
+  select(building, everything())
+  
+winslow_daily <- read_csv(file.path(data_path,"GHA/GHA_Winslow/csv/2026-07-31_to_2026-10-27_daily_summary.csv")) |> 
+  mutate(
+    building = "Winslow"
+  ) |> 
+  select(building,everything())
+
+rapidtech_daily <- rbind(properzi_daily, weston_daily, ashland_daily, greylock_daily, riverview_daily, elmterrace_daily, mah_daily, oakcourts_daily, winslow_daily)
+
+rm(properzi_daily, weston_daily, ashland_daily, greylock_daily, riverview_daily, elmterrace_daily, mah_daily, oakcourts_daily, winslow_daily)
+
+#summarize daily sessions - building
+rapidtech_daily_summary <- rapidtech_daily |> 
+  group_by(building) |> 
+  summarize(
+    med_sessions = median(sessions),
+    avg_sessions = mean(sessions),
+    med_unique_clients = median(unique_clients),
+    avg_unique_clients = mean(unique_clients),
+    med_session_traffic_gb = median(session_traffic_gb),
+    avg_session_traffic_gb = mean(session_traffic_gb)
+  )
+
+#summarize daily sessions - housing provider
+rapidtech_daily_ha_summary <- rapidtech_daily |> 
+  mutate(housing_provider = case_when(
+    building %in% SHA ~ "SHA",
+    building %in% NAHA ~ "NAHA", 
+    building %in% Greenfield ~ "Greenfield",
+  )) |> 
+  group_by(housing_provider) |> 
+  summarize(
+    med_sessions = median(sessions),
+   # avg_sessions = mean(sessions),
+    med_unique_clients = median(unique_clients),
+   # avg_unique_clients = mean(unique_clients),
+    med_session_traffic_gb = median(session_traffic_gb),
+  #  avg_session_traffic_gb = mean(session_traffic_gb)
+  )
+
+#summarize daily sessions - housing provider
+rapidtech_daily_type_summary <- rapidtech_daily |> 
+  mutate(senior_disabled_only = case_when(
+      building == "MAH" ~ 1,
+      building == "Oak Courts" ~ 0,
+      building == "Elm Terrace" ~ 1,
+      building == "Winslow" ~ 0,
+      building == "Ashland and Spring" ~ 1,
+      building == "Greylock" ~ 0,
+      building == "Riverview" ~ 0,
+      building %in% SHA ~ 1
+  )) |> 
+  group_by(senior_disabled_only) |> 
+  summarize(
+    med_sessions = median(sessions),
+   # avg_sessions = mean(sessions),
+    med_unique_clients = median(unique_clients),
+   # avg_unique_clients = mean(unique_clients),
+    med_session_traffic_gb = median(session_traffic_gb),
+  #  avg_session_traffic_gb = mean(session_traffic_gb)
+  )
 
 ```
+
+#Traffic and transmit
+```{r}
+traffic_summary <- rapidtech |> 
+  group_by(building, month) |> 
+  summarize(
+    med_traffic = median(tot_traffic),
+    med_avg_transmit_down = median(avg_transmit_down, na.rm = TRUE),
+    med_avg_transmit_up = median(avg_transmit_up, na.rm = TRUE)
+  )
+```
+
+
 
 # Usage purpose
 - rapidtech  _application_usage has use by site with unique users and received and transmitted gb
