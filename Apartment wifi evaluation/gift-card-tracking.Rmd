@@ -7,9 +7,9 @@ output: html_document
 library(tidyverse)
 #need to update user name in path
 
-data_path <- "C:/Users/adevanarayanan/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Qualtrics pulls"
+data_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Qualtrics pulls"
 
-export_path <- "C:/Users/adevanarayanan/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Processed lists"
+export_path <- "C:/Users/aderosa/OneDrive - Metropolitan Area Planning Council/Digital Equity - Resident Engagement Release Forms/Survey data pulls for gift card tracking/Processed lists"
 ```
 
 Load newest survey exports
@@ -26,12 +26,12 @@ Clean survey data
 pre_survey <- pre_survey_raw |> 
   janitor::clean_names() |> 
   slice(3:n()) |> 
-  select(-c(start_date, end_date, status, recipient_last_name, recipient_first_name, recipient_email, external_reference, location_latitude, location_longitude, distribution_channel))
+  select(-c(start_date, end_date, status, recipient_last_name, recipient_first_name,  external_reference, location_latitude, location_longitude, distribution_channel))
 
 post_survey <- post_survey_raw |> 
   janitor::clean_names() |> 
   slice(3:n()) |> 
-  select(-c(start_date, end_date, status, recipient_last_name, recipient_first_name, recipient_email, external_reference, location_latitude, location_longitude, distribution_channel))
+  select(-c(start_date, end_date, status, recipient_last_name, recipient_first_name,  external_reference, location_latitude, location_longitude, distribution_channel))
 ```
 
 
@@ -62,7 +62,7 @@ pre_survey_review <- unique_pre |>
   filter(finished == "True") |> 
   mutate(recorded = recorded_date,
          recorded_date = date(recorded)) |> 
-  filter(recorded_date >= ymd("2026-11-25")) |> #update to previous survey pull date
+  filter(recorded_date <= ymd("2026-04-01")) |> #update to previous survey pull date
   rowwise() |> 
   # field to count skipped questions
   mutate(skipped = sum(c_across(9:49) == -99, na.rm = TRUE)) |> 
@@ -84,7 +84,7 @@ post_survey_review <- unique_post |>
   filter(q77 != "I don't live in any of these buildings") |> # update to previous survey pull date
   mutate(recorded = recorded_date,
          recorded_date = date(recorded)) |> 
-  filter(recorded_date >= ymd("2026-11-25")) |> 
+  filter(recorded_date >= ymd("2026-04-01")) |> 
   rowwise() |> 
   # field to count skipped questions
   mutate(skipped = sum(c_across(19:59) == -99, na.rm = TRUE)) |> 
